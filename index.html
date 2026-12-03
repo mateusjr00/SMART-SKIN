@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smart Skin · meu ritual</title>
+<meta name="theme-color" content="#FBE3EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Smart Skin">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  --bg:#FFF7F5; --ink:#3B2A40; --soft:#8A7590; --line:#F1E2E8;
+  --rose:#E98AA8; --rose2:#F7C6D4; --blush:#FDE7EE; --lilac:#C8B5F0; --lilac2:#EEE7FD;
+  --peach:#FFE2CF; --mint:#7FCBAE; --mint2:#DDF4EA; --gold:#E9B44C;
+  --card:#ffffffd9; --r:26px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:
+  radial-gradient(60% 40% at 100% 0,#F9D9E4 0,transparent 70%),
+  radial-gradient(50% 35% at 0 10%,#ECE3FD 0,transparent 70%),var(--bg);
+  color:var(--ink);font:15px/1.45 ui-rounded,"SF Pro Rounded","Nunito","Quicksand",system-ui,-apple-system,sans-serif;
+  min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+main{max-width:980px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 110px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.5px}
+.brand span{color:var(--rose)}
+.brand small{display:block;font-size:9px;letter-spacing:3px;color:var(--soft);font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--soft)}
+.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid #fff;border-radius:var(--r);padding:20px;box-shadow:0 10px 40px #b4799214;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;letter-spacing:-1.2px;margin:6px 0 4px}
+h2{font-size:19px;margin:0 0 12px;letter-spacing:-.3px}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:6px 0}
+.muted{color:var(--soft)}
+.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--rose);text-transform:uppercase}
+.mode{display:flex;gap:12px;align-items:center;border-radius:20px;padding:12px 14px;margin:12px 0;background:var(--mc,#FDE7EE)}
+.mode .em{font-size:28px}
+.mode b{display:block;font-size:16px}
+.mode small{color:#6b5670}
+.stats{display:flex;gap:16px;align-items:center;margin-top:8px}
+.ring{--p:0%;width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--rose) var(--p),#F6E8EE 0)}
+.ring b{width:78px;height:78px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:22px}
+.streak{font-size:13px;color:var(--soft)}
+.streak b{display:block;font-size:20px;color:var(--ink)}
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;border-radius:18px;background:#fff;border:1px solid var(--line);font-size:11px;color:var(--soft);position:relative}
+.day .n{font-size:16px;font-weight:800;color:var(--ink)}
+.day .e{font-size:17px;line-height:1.2}
+.day.sel{background:var(--ink);border-color:var(--ink);color:#f3dfe8}
+.day.sel .n{color:#fff}
+.day.today:not(.sel){border-color:var(--rose)}
+.day .dot{width:6px;height:6px;border-radius:50%;background:transparent}
+.day .dot.ok{background:var(--mint)}
+.day .dot.half{background:var(--gold)}
+/* face */
+.face{position:relative;overflow:hidden;min-height:300px;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 40%,#fff 0,#FBE3EC 45%,#E7DDFB 100%);perspective:800px;padding:0}
+.face .stage{margin-bottom:34px;transition:transform .12s;transform-style:preserve-3d;display:grid;place-items:center}
+.face .photo{width:230px;height:230px;border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 0 0 6px #f7c6d466,0 18px 40px #9c6a8a40}
+.face svg.avatar{width:200px;height:250px;filter:drop-shadow(0 14px 18px #8f6a9a44)}
+.face .halo{position:absolute;width:276px;height:276px;top:calc(50% - 155px);border-radius:50%;border:1.5px dashed #e98aa866;animation:spin 30s linear infinite}
+.face .sp{position:absolute;font-size:16px;animation:tw 2.6s ease-in-out infinite}
+.face .tag{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:800;color:#6b5670;background:#ffffffe6;border-radius:99px;padding:6px 12px;box-shadow:0 4px 14px #0000000f}
+.face .add{position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;background:#fff;border-radius:99px;padding:7px 11px;box-shadow:0 4px 14px #0000000f}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+/* checklist */
+.rt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rt-head .t{font-size:12px;font-weight:800;background:var(--blush);color:#b45e7c;border-radius:99px;padding:5px 10px}
+.rt-head.night .t{background:var(--lilac2);color:#6d58a8}
+.step{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 10px;border-radius:18px;margin:6px 0;background:#fff;border:1px solid var(--line);transition:.15s}
+.step .ic{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:21px;background:var(--ic,#FDE7EE)}
+.step .tx{flex:1;min-width:0}
+.step .tx b{display:block;font-size:15px}
+.step .tx small{color:var(--soft);font-size:12px}
+.step .ck{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid #E7D3DC;display:grid;place-items:center;color:#fff;font-size:14px}
+.step.on{background:var(--mint2);border-color:#c6ebdb}
+.step.on .ck{background:var(--mint);border-color:var(--mint)}
+.step.on .tx b{text-decoration:line-through;text-decoration-color:#7fcbae99}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);font-weight:700}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.rose{background:var(--rose);color:#fff;border-color:var(--rose)}
+.btn.full{width:100%;margin-top:8px}
+.note{background:#FFF4E6;border:1px solid #F6DFC0;color:#7a5530;border-radius:16px;padding:12px 14px;font-size:13px;margin:10px 0}
+.note.lilac{background:var(--lilac2);border-color:#dfd3fb;color:#5b4a8e}
+/* mood */
+.moods{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.mood{padding:8px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:700}
+.mood.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+textarea,input[type=text],input[type=time],input[type=date],select{border:1px solid #EADBE2;background:#fff;border-radius:14px;padding:10px 12px;max-width:100%}
+textarea{width:100%;resize:vertical;min-height:70px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .h{text-align:center;font-size:11px;color:var(--soft);font-weight:700}
+.cal button{aspect-ratio:1/1;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:14px;position:relative}
+.cal button i{font-style:normal;font-size:12px;line-height:1}
+.cal button.ok{background:var(--mint2);border-color:#c6ebdb}
+.cal button.sel{outline:2.5px solid var(--ink)}
+.cal button.today{color:var(--rose)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--soft);margin-top:12px}
+.bar{height:8px;background:#F6E8EE;border-radius:9px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--lilac));border-radius:9px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0}
+/* guide */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:700}
+.arrow{color:var(--rose);font-weight:800}
+.wk{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
+.wk b{font-size:14px}
+.tl{position:relative;padding-left:26px}
+.tl:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--rose),var(--lilac));border-radius:2px}
+.tl .it{position:relative;margin-bottom:16px}
+.tl .it:before{content:"";position:absolute;left:-22px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--rose)}
+.tl .it ul{margin:4px 0 0;padding-left:18px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{text-align:left;font-size:11px;letter-spacing:1px;color:var(--soft);text-transform:uppercase;padding:8px}
+td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:800;white-space:nowrap}
+/* settings */
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.field:first-of-type{border-top:0}
+.field label{font-weight:700}
+.field small{display:block;font-weight:400;color:var(--soft)}
+.switch{appearance:none;width:50px;height:30px;border-radius:99px;background:#E8DCE2;position:relative;flex:none;cursor:pointer;transition:.2s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0002;transition:.2s}
+.switch:checked{background:var(--rose)}
+.switch:checked:after{left:23px}
+.dates{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dates .pill button{font-weight:800;color:var(--rose);padding:0 0 0 4px}
+/* nav */
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#ffffffeb;backdrop-filter:blur(16px);border:1px solid #fff;border-radius:24px;padding:6px;box-shadow:0 12px 40px #8a5a7a26;z-index:10}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 14px;border-radius:18px;font-size:11px;font-weight:800;color:var(--soft)}
+nav.tabs button span{font-size:19px}
+nav.tabs button.on{background:var(--ink);color:#fff}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
+.confetti span{position:absolute;top:-30px;font-size:22px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.6}}
+@media(max-width:700px){
+  .wk{grid-template-columns:1fr;gap:6px}
+  .wk .pill{font-size:12px;padding:5px 9px}
+  .wk .flow{gap:5px}
+
+  .hero,.grid2{grid-template-columns:1fr}
+  .face{min-height:260px}
+  main{padding-left:12px;padding-right:12px}
+  .card{padding:16px;border-radius:22px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">smart skin<span> ✳</span><small>MEU RITUAL DE CUIDADO</small></div>
+    <span class="chip" id="hdrchip">🔒 só neste celular</span>
+  </header>
+  <div id="app"></div>
+</main>
+<nav class="tabs" id="tabs"></nav>
+<div class="toast" id="toast"></div>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<input type="file" id="importInput" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+const APP_VERSION='2.0.1';
+const KEY='smartskin-v2', PHOTO_KEY='smartskin-photo', OLD_KEY='smartskin-v1';
+
+/* ---------- estado ---------- */
+const DEF={v:2,name:'',am:'07:00',pm:'21:00',protect:true,weeklyDay:-1,weeklyFrom:'',procs:[],checks:{},notes:{},mood:{}};
+let S=structuredClone?structuredClone(DEF):JSON.parse(JSON.stringify(DEF));
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){Object.assign(S,JSON.parse(raw));return}
+    const old=localStorage.getItem(OLD_KEY);           // migra a versão anterior do app
+    if(old){const o=JSON.parse(old);
+      S.name=o.name||'';S.am=o.am||S.am;S.pm=o.pm||S.pm;S.notes=o.notes||{};
+      S.protect=o.weekly!==false;if(o.procedure)S.procs=[o.procedure];
+      // checks antigos usavam índice de rotina: data-0-id / data-1-id → mantém
+      S.checks=o.checks||{};save();}
+  }catch(e){}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Não consegui salvar neste navegador')}}
+let PHOTO='';try{PHOTO=localStorage.getItem(PHOTO_KEY)||''}catch(e){}
+
+/* ---------- datas ---------- */
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const D=s=>new Date(s+'T12:00:00');
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const TODAY=()=>iso(new Date());
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const WDL=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+let selected=TODAY(), tab='hoje', month=D(selected);
+
+/* ---------- produtos ---------- */
+const P={
+  clean:{e:'🫧',n:'Limpeza facial suave',h:'Sem esfregar, água morna.',c:'#E3F1FB'},
+  cleanS:{e:'🫧',n:'Limpeza suave',h:'Somente quando liberada pela profissional.',c:'#E3F1FB'},
+  vitc:{e:'🍊',n:'Vitamina C',h:'Conforme o rótulo.',c:'#FFE9D6'},
+  nia:{e:'💧',n:'Niacinamida',h:'Camada fina.',c:'#E6F0FF'},
+  ret:{e:'🌙',n:'Retinol',h:'Pele seca · conforme orientação e rótulo.',c:'#EEE7FD'},
+  gly:{e:'✨',n:'Ácido glicólico',h:'Conforme orientação e rótulo.',c:'#FFF3D1'},
+  hyd:{e:'🧴',n:'Hidratante',h:'Reforça a barreira da pele.',c:'#FDE7EE'},
+  hydR:{e:'🧴',n:'Hidratante reparador',h:'Prioridade nestes dias.',c:'#FDE7EE'},
+  spf:{e:'☀️',n:'Protetor solar com cor',h:'Última etapa · reaplicar conforme exposição.',c:'#FFF1C9'},
+  spfL:{e:'☀️',n:'Protetor solar',h:'Somente conforme liberação da profissional.',c:'#FFF1C9'},
+  noSun:{e:'🚫',n:'Sem sol, calor e maquiagem',h:'Proteja a pele nas primeiras 48–72h.',c:'#F3EEF5'},
+  pClean:{e:'🫧',n:'Chegar com a pele limpa',h:'Sem produtos no rosto.',c:'#E3F1FB'},
+  pNo:{e:'⛔',n:'Sem vitamina C, retinol ou glicólico',h:'Nada de ativos hoje.',c:'#F3EEF5'},
+  pGhk:{e:'🔬',n:'GHK-Cu só se indicado',h:'Formulação estéril apropriada, indicada pela profissional.',c:'#E8F6F0'},
+  pPos:{e:'📋',n:'Seguir o pós da profissional',h:'As orientações dela vêm primeiro.',c:'#FDE7EE'},
+};
+const NIGHT_NORMAL={0:['clean','nia','hyd'],1:['clean','nia','hyd'],2:['clean','nia','ret','hyd'],3:['clean','nia','hyd'],4:['clean','gly','hyd'],5:['clean','nia','hyd'],6:['clean','nia','ret','hyd']};
+const MODES={
+  proc:{l:'Dia do microagulhamento',e:'🌸',c:'#FDE3EC',t:'Hoje é dia de sessão. Siga só o que a profissional orientar.',am:['pClean','pNo','pGhk','pPos'],pm:['pPos']},
+  rec1:{l:'Recuperação inicial · 48–72h',e:'🩹',c:'#FFEBDD',t:'Só o básico. Nada de retinol, glicólico ou vitamina C.',am:['cleanS','hydR','noSun'],pm:['cleanS','hydR']},
+  rec2:{l:'Recuperação',e:'🌿',c:'#E4F5EC',t:'Niacinamida só se a pele estiver recuperada, sem ardência. Vitamina C após recuperação completa.',am:['clean','hyd','spf'],pm:['clean','hyd']},
+  prep:{l:'Preparação para a sessão',e:'🗓️',c:'#EEE7FD',t:'Retinol e glicólico em pausa. Não introduzir ativos novos.',am:['clean','hyd','spf'],pm:['clean','hyd']},
+  barr:{l:'Proteção da barreira',e:'🛡️',c:'#EEE7FD',t:'Ativos fortes em pausa até a profissional liberar a retomada.',am:['clean','hyd','spf'],pm:['clean','hyd']},
+  normal:{l:'Rotina completa',e:'💖',c:'#FDE7EE',t:'Semana sem procedimento e retomada liberada.',am:['clean','vitc','nia','hyd','spf'],pm:null},
+};
+
+/* ---------- regras ---------- */
+function isProc(s){
+  if(S.procs.includes(s))return true;
+  if(S.weeklyDay>=0 && D(s).getDay()===+S.weeklyDay && (!S.weeklyFrom||s>=S.weeklyFrom))return true;
+  return false;
+}
+function modeKey(s){
+  if(isProc(s))return 'proc';
+  for(let k=1;k<=7;k++){if(isProc(add(s,-k)))return k<=3?'rec1':'rec2'}
+  for(let k=1;k<=7;k++){if(isProc(add(s,k)))return 'prep'}
+  return S.protect?'barr':'normal';
+}
+function routines(s){
+  const m=MODES[modeKey(s)];
+  return [m.am, m.pm||NIGHT_NORMAL[D(s).getDay()]];
+}
+const ck=(s,i,id)=>`${s}-${i}-${id}`;
+function stat(s){
+  const r=routines(s);let total=0,count=0;
+  r.forEach((list,i)=>list.forEach(id=>{total++;if(S.checks[ck(s,i,id)])count++}));
+  return {total,count,p:total?Math.round(count/total*100):0};
+}
+function streak(){
+  let n=0,s=TODAY();
+  if(stat(s).p<100)s=add(s,-1);          // hoje ainda pode estar em andamento
+  while(stat(s).p===100 && n<999){n++;s=add(s,-1)}
+  return n;
+}
+function dayEmoji(s){
+  const m=modeKey(s);
+  if(m!=='normal')return MODES[m].e;
+  const w=D(s).getDay();return w===2||w===6?'🌙':w===4?'✨':'💧';
+}
+
+/* ---------- util ---------- */
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200)}
+function confetti(){const c=document.createElement('div');c.className='confetti';
+  for(let i=0;i<22;i++){const s=document.createElement('span');s.textContent=['🌸','✨','💖','🫧','🌷'][i%5];
+    s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.6+'s';c.appendChild(s)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}
+function greet(){const h=new Date().getHours();return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}
+
+/* ---------- navegação ---------- */
+const TABS=[['hoje','🌷','Hoje'],['cal','🗓️','Calendário'],['guia','📖','Guia'],['eu','🎀','Eu']];
+function go(t){tab=t;render();window.scrollTo({top:0,behavior:'smooth'})}
+function selectDay(s){selected=s;month=D(s);go('hoje')}
+function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(([k,e,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><span>${e}</span>${l}</button>`).join('')}
+
+/* ---------- componentes ---------- */
+function weekStrip(){
+  const d=D(selected),start=add(selected,-d.getDay()),t=TODAY();
+  return `<div class="card"><div class="rt-head"><h2 style="margin:0">Minha semana</h2><span class="muted" style="font-size:12px">toque num dia</span></div>
+  <div class="week">${Array.from({length:7},(_,i)=>{const s=add(start,i),v=stat(s);
+    return `<button class="day ${s===selected?'sel':''} ${s===t?'today':''}" onclick="selectDay('${s}')">${WD[i]}<span class="n">${D(s).getDate()}</span><span class="e">${dayEmoji(s)}</span><span class="dot ${v.p===100?'ok':v.count?'half':''}"></span></button>`}).join('')}</div>
+  <div class="legend"><span>🌸 sessão</span><span>🩹 48–72h</span><span>🛡️ proteção</span><span>🌙 retinol</span><span>✨ glicólico</span><span>💧 básico</span></div></div>`;
+}
+function avatar(){return `<svg class="avatar" viewBox="0 0 240 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"> <defs> <filter id="b1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.2"/></filter> <filter id="b3" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter> <filter id="b6" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter> <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1912"/><stop offset=".55" stop-color="#3F271A"/><stop offset=".85" stop-color="#6E4329"/><stop offset="1" stop-color="#8E5C37"/></linearGradient> <linearGradient id="h2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1E110C"/><stop offset=".5" stop-color="#4A2E1F"/><stop offset="1" stop-color="#1E110C"/></linearGradient> <radialGradient id="sk" cx="46%" cy="40%" r="62%"><stop offset="0" stop-color="#FFDCC2"/><stop offset=".55" stop-color="#F1BC98"/><stop offset=".9" stop-color="#D99A73"/><stop offset="1" stop-color="#C98760"/></radialGradient> <linearGradient id="nk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4815A"/><stop offset=".35" stop-color="#E7AE88"/><stop offset="1" stop-color="#F0BD99"/></linearGradient> <radialGradient id="ir" cx="50%" cy="62%" r="55%"><stop offset="0" stop-color="#C08048"/><stop offset=".45" stop-color="#7A4423"/><stop offset=".85" stop-color="#3D1F10"/><stop offset="1" stop-color="#1C0D06"/></radialGradient> <linearGradient id="lp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9776F"/><stop offset="1" stop-color="#C25B57"/></linearGradient> <linearGradient id="au" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0BF"/><stop offset=".5" stop-color="#E8B94F"/><stop offset="1" stop-color="#B07E1E"/></linearGradient> <linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EA3B47"/><stop offset="1" stop-color="#A3162A"/></linearGradient> <clipPath id="fc"><path d="M120 52 C157 52 170 80 170 110 C170 138 162 156 150 168 C140 178 129 184 120 184 C111 184 100 178 90 168 C78 156 70 138 70 110 C70 80 83 52 120 52Z"/></clipPath> </defs> <path d="M120 22 C66 20 44 62 44 110 C44 152 34 186 28 220 C22 252 20 276 26 300 L214 300 C220 276 218 252 212 220 C206 186 196 152 196 110 C196 62 174 20 120 22Z" fill="url(#h1)"/> <path d="M120 22 C66 20 44 62 44 110 C44 152 34 186 28 220 C22 252 20 276 26 300 L214 300 C220 276 218 252 212 220 C206 186 196 152 196 110 C196 62 174 20 120 22Z" fill="url(#h2)" opacity=".35"/> <g transform="translate(0 -8)"> <path d="M106 172 L105 210 Q88 218 70 226 Q52 236 46 260 L42 300 H198 L194 260 Q188 236 170 226 Q152 218 135 210 L134 172Z" fill="url(#nk)"/> <ellipse cx="120" cy="186" rx="22" ry="10" fill="#A8603F" opacity=".45" filter="url(#b6)"/> <path d="M88 232 Q102 229 114 234 M126 234 Q138 229 152 232" fill="none" stroke="#C47E58" stroke-width="2" stroke-linecap="round" opacity=".5" filter="url(#b1)"/> <path d="M70 300 L74 262 Q82 248 96 243 L120 270 L144 243 Q158 248 166 262 L170 300Z" fill="url(#rd)"/> <path d="M120 270 L96 243 Q84 248 76 260" fill="none" stroke="#fff" stroke-width="3" opacity=".18" filter="url(#b1)"/> <path d="M96 243 L110 208 M144 243 L130 208" stroke="#B51D2D" stroke-width="4.5" stroke-linecap="round"/> <path d="M108 210 Q120 246 132 210" fill="none" stroke="url(#au)" stroke-width="1.1"/> <rect x="117" y="237.5" width="6" height="6" rx=".8" transform="rotate(45 120 240.5)" fill="#fff" stroke="url(#au)" stroke-width="1"/> <circle cx="118.6" cy="239" r=".9" fill="#fff"/> </g> <path d="M120 52 C157 52 170 80 170 110 C170 138 162 156 150 168 C140 178 129 184 120 184 C111 184 100 178 90 168 C78 156 70 138 70 110 C70 80 83 52 120 52Z" fill="url(#sk)"/> <g clip-path="url(#fc)"> <path d="M74 100 Q78 150 108 186" fill="none" stroke="#B9774F" stroke-width="10" opacity=".28" filter="url(#b6)"/> <path d="M166 100 Q162 150 132 186" fill="none" stroke="#B9774F" stroke-width="10" opacity=".28" filter="url(#b6)"/> <ellipse cx="120" cy="62" rx="44" ry="10" fill="#A9684A" opacity=".35" filter="url(#b6)"/> <ellipse cx="112" cy="80" rx="18" ry="9" fill="#fff" opacity=".35" filter="url(#b6)"/> <ellipse cx="92" cy="140" rx="16" ry="9" fill="#F57F8C" opacity=".45" filter="url(#b6)"/> <ellipse cx="148" cy="140" rx="16" ry="9" fill="#F57F8C" opacity=".45" filter="url(#b6)"/> <ellipse cx="96" cy="133" rx="7" ry="3" fill="#fff" opacity=".45" filter="url(#b3)"/> <ellipse cx="144" cy="133" rx="7" ry="3" fill="#fff" opacity=".45" filter="url(#b3)"/> </g> <ellipse cx="99" cy="106" rx="17" ry="6" fill="#B8754F" opacity=".45" filter="url(#b3)"/> <ellipse cx="141" cy="106" rx="17" ry="6" fill="#B8754F" opacity=".45" filter="url(#b3)"/> <path d="M82 95 Q93 84 113 88 Q115 91 113 92 Q97 89 85 98Z" fill="#2B170F"/> <path d="M158 95 Q147 84 127 88 Q125 91 127 92 Q143 89 155 98Z" fill="#2B170F"/> <path d="M82 118 Q98 97 117 115 Q100 131 82 118Z" fill="#FFFDFB"/> <path d="M158 118 Q142 97 123 115 Q140 131 158 118Z" fill="#FFFDFB"/> <circle cx="99.5" cy="115.5" r="10.2" fill="url(#ir)"/><circle cx="140.5" cy="115.5" r="10.2" fill="url(#ir)"/> <circle cx="99.5" cy="115.5" r="4.8" fill="#120703"/><circle cx="140.5" cy="115.5" r="4.8" fill="#120703"/> <path d="M82 118 Q98 97 117 115 Q100 107 82 118Z" fill="#5A3020" opacity=".35"/> <path d="M158 118 Q142 97 123 115 Q140 107 158 118Z" fill="#5A3020" opacity=".35"/> <circle cx="103.5" cy="111" r="3.4" fill="#fff"/><circle cx="144.5" cy="111" r="3.4" fill="#fff"/> <circle cx="96.3" cy="120" r="1.5" fill="#fff" opacity=".85"/><circle cx="137.3" cy="120" r="1.5" fill="#fff" opacity=".85"/> <path d="M117 115 Q98 96 81 118 L74 112" fill="none" stroke="#140906" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/> <path d="M123 115 Q142 96 159 118 L166 112" fill="none" stroke="#140906" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/> <g fill="none" stroke="#140906" stroke-width="2.4" stroke-linecap="round"><path d="M85 111 Q82 107.5 81 105"/><path d="M155 111 Q158 107.5 159 105"/></g> <path d="M86 121 Q99 128 114 119" fill="none" stroke="#9A6349" stroke-width="1" opacity=".6"/> <path d="M154 121 Q141 128 126 119" fill="none" stroke="#9A6349" stroke-width="1" opacity=".6"/> <path d="M86 104 Q99 94 114 102" fill="none" stroke="#B07454" stroke-width="1" opacity=".5"/> <path d="M154 104 Q141 94 126 102" fill="none" stroke="#B07454" stroke-width="1" opacity=".5"/> <path d="M124 120 Q128 134 125 142" fill="none" stroke="#C07F5A" stroke-width="3" opacity=".45" filter="url(#b1)"/> <path d="M115 143 Q120 147.5 125 143" fill="none" stroke="#A9654A" stroke-width="1.7" stroke-linecap="round"/> <ellipse cx="119" cy="133" rx="2.2" ry="5" fill="#fff" opacity=".55" filter="url(#b1)"/> <path d="M104 156 Q120 161 136 156 Q130 164.5 120 165.5 Q110 164.5 104 156Z" fill="#7B2C2E"/> <path d="M106 156.7 Q120 161 134 156.7 Q131 160 120 160.8 Q109 160 106 156.7Z" fill="#fff"/> <path d="M102 155.6 Q110 149.5 116 151.2 Q120 153 124 151.2 Q130 149.5 138 155.6 Q120 158.6 102 155.6Z" fill="url(#lp)"/> <path d="M104 156 Q110 169.5 120 169.5 Q130 169.5 136 156 Q130 164.5 120 165.5 Q110 164.5 104 156Z" fill="url(#lp)"/> <ellipse cx="124" cy="167.2" rx="4.6" ry="1.2" fill="#fff" opacity=".7"/> <ellipse cx="113" cy="152.4" rx="2.8" ry=".9" fill="#fff" opacity=".5"/> <path d="M100 154 Q101.5 157 103.5 157.4 M140 154 Q138.5 157 136.5 157.4" fill="none" stroke="#B26A52" stroke-width="1.3" stroke-linecap="round" opacity=".7"/> <path d="M120 42 C94 40 68 52 60 86 C54 114 60 140 54 168 C48 194 42 210 46 236 C50 258 42 276 46 300 L66 300 C60 274 68 254 63 232 C58 208 70 186 69 160 C68 130 72 98 85 78 C95 62 108 56 120 56Z" fill="url(#h1)"/> <path d="M120 42 C146 40 172 52 180 86 C186 114 180 140 186 168 C192 194 198 210 194 236 C190 258 198 276 194 300 L174 300 C180 274 172 254 177 232 C182 208 170 186 171 160 C172 130 168 98 155 78 C145 62 132 56 120 56Z" fill="url(#h1)"/> <path d="M120 42 L120 56" stroke="#7B5243" stroke-width="1.4" stroke-linecap="round"/> <path d="M78 64 Q96 46 114 44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".14" filter="url(#b3)"/> <path d="M162 64 Q144 46 126 44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".14" filter="url(#b3)"/> <g fill="none" stroke="#C48C5E" stroke-linecap="round" opacity=".5"> <path d="M72 96 Q62 130 62 170 Q60 210 54 250" stroke-width="2.5" filter="url(#b1)"/><path d="M168 96 Q178 130 178 170 Q180 210 186 250" stroke-width="2.5" filter="url(#b1)"/> <path d="M52 200 Q48 236 54 268" stroke-width="4" filter="url(#b3)"/><path d="M188 200 Q192 236 186 268" stroke-width="4" filter="url(#b3)"/> </g> <g><ellipse cx="72" cy="140" rx="3.4" ry="4.6" fill="url(#au)"/><ellipse cx="72" cy="153" rx="4.8" ry="7.4" fill="url(#au)"/><ellipse cx="70.8" cy="150" rx="1.3" ry="2.6" fill="#fff" opacity=".75"/> <ellipse cx="168" cy="140" rx="3.4" ry="4.6" fill="url(#au)"/><ellipse cx="168" cy="153" rx="4.8" ry="7.4" fill="url(#au)"/><ellipse cx="166.8" cy="150" rx="1.3" ry="2.6" fill="#fff" opacity=".75"/></g> <g fill="#fff"><path d="M200 58 l2.2 6.5 6.5 2.2 -6.5 2.2 -2.2 6.5 -2.2 -6.5 -6.5 -2.2 6.5 -2.2z"/><path d="M38 96 l1.5 4.2 4.2 1.5 -4.2 1.5 -1.5 4.2 -1.5 -4.2 -4.2 -1.5 4.2 -1.5z" opacity=".85"/></g> </svg>`}
+function faceCard(m){
+  const inner=PHOTO?`<img class="photo" src="${PHOTO}" alt="Foto">`:`<img class="photo" src="retrato.jpg" alt="Retrato" onerror="this.outerHTML=avatar()">`;
+  return `<div class="card face" onpointermove="tilt(event,this)" onpointerleave="this.querySelector('.stage').style.transform=''">
+    <div class="halo"></div>
+    <span class="sp" style="top:22%;left:18%">✨</span><span class="sp" style="top:30%;right:16%;animation-delay:.8s">🌸</span><span class="sp" style="bottom:24%;left:22%;animation-delay:1.5s">🫧</span>
+    <div class="stage">${inner}</div>
+    <button class="add" onclick="pickPhoto()">${PHOTO?'📷 trocar':'📷 minha foto'}</button>
+    <div class="tag">${MODES[m].e} ${MODES[m].l}</div></div>`;
+}
+function tilt(ev,el){const r=el.getBoundingClientRect();el.querySelector('.stage').style.transform=`rotateY(${(ev.clientX-r.left-r.width/2)/14}deg) rotateX(${(r.height/2-ev.clientY+r.top)/16}deg)`}
+function checklist(list,i){
+  const night=i===1;
+  if(!list.length)return '';
+  return `<div class="card"><div class="rt-head ${night?'night':''}"><h2 style="margin:0">${night?'🌙 Noite':'☀️ Manhã'}</h2><span class="t">${night?S.pm:S.am}</span></div>
+  ${list.map((id,j)=>{const p=P[id],k=ck(selected,i,id),on=!!S.checks[k];
+    return `<button class="step ${on?'on':''}" onclick="toggle('${k}')" aria-pressed="${on}"><span class="ic" style="--ic:${p.c}">${p.e}</span><span class="tx"><b>${j+1}. ${p.n}</b><small>${p.h}</small></span><span class="ck">${on?'✓':''}</span></button>`}).join('')}
+  <button class="btn full" onclick="doAll(${i})">Marcar tudo ✓</button></div>`;
+}
+function toggle(k){const before=stat(selected).p;S.checks[k]=!S.checks[k];save();const after=stat(selected).p;render();if(before<100&&after===100){confetti();toast('Ritual completo! 💖')}}
+function doAll(i){const before=stat(selected).p;routines(selected)[i].forEach(id=>S.checks[ck(selected,i,id)]=true);save();render();if(before<100&&stat(selected).p===100){confetti();toast('Ritual completo! 💖')}}
+const MOODS=[['ok','😊 tranquila'],['seca','🏜️ ressecada'],['arde','🔥 ardendo'],['verm','🌹 vermelha'],['sens','🥺 sensível']];
+function setMood(k){S.mood[selected]=S.mood[selected]===k?'':k;save();render()}
+
+/* ---------- telas ---------- */
+function viewHoje(){
+  const m=modeKey(selected),M=MODES[m],r=routines(selected),st=stat(selected),sk=streak(),isToday=selected===TODAY();
+  const ds=D(selected).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const mood=S.mood[selected]||'';
+  const alert=(mood==='arde'||mood==='verm')?`<div class="note">A pele está ${mood==='arde'?'ardendo':'vermelha'}: mantenha só limpeza suave e hidratante e fale com a profissional antes de usar qualquer ativo.</div>`:'';
+  return `<div class="hero"><div class="card">
+      <div class="eyebrow">${ds}${isToday?' · hoje':''}</div>
+      <h1>${greet()}${S.name?', '+esc(S.name):''} 🌷</h1>
+      <p class="muted">Um passinho de cada vez. Sua pele agradece.</p>
+      <div class="mode" style="--mc:${M.c}"><span class="em">${M.e}</span><div><b>${M.l}</b><small>${M.t}</small></div></div>
+      <div class="stats"><div class="ring" style="--p:${st.p}%"><b>${st.p}%</b></div>
+        <div class="streak"><b>${st.count} de ${st.total}</b>etapas feitas${isToday?' hoje':''}<br><br><b>🔥 ${sk} ${sk===1?'dia':'dias'}</b>seguidos completos</div></div>
+      ${isToday?'':`<button class="btn full" onclick="selectDay(TODAY())">← Voltar para hoje</button>`}
+    </div>${faceCard(m)}</div>
+    ${weekStrip()}
+    <div class="grid2">${checklist(r[0],0)}${checklist(r[1],1)}</div>
+    <div class="card"><h2>📝 Diário da pele</h2><p class="muted" style="margin-top:-6px">Como a pele está hoje?</p>
+      <div class="moods">${MOODS.map(([k,l])=>`<button class="mood ${mood===k?'on':''}" onclick="setMood('${k}')">${l}</button>`).join('')}</div>${alert}
+      <textarea placeholder="Anote o que sentiu: ardência, ressecamento, produto novo..." oninput="S.notes[selected]=this.value;save()">${esc(S.notes[selected]||'')}</textarea>
+      <p class="muted" style="font-size:12px">O progresso mede hábito, não a saúde da pele.</p></div>`;
+}
+function viewCal(){
+  const y=month.getFullYear(),mo=month.getMonth(),first=new Date(y,mo,1).getDay(),days=new Date(y,mo+1,0).getDate(),t=TODAY();
+  const title=month.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  return `<div class="card"><div class="rt-head"><button class="btn" onclick="shift(-1)">‹</button><h2 style="margin:0;text-transform:capitalize">${title}</h2><button class="btn" onclick="shift(1)">›</button></div>
+    <div class="cal">${WD.map(x=>`<div class="h">${x}</div>`).join('')}${'<span></span>'.repeat(first)}
+    ${Array.from({length:days},(_,i)=>{const s=iso(new Date(y,mo,i+1)),v=stat(s);
+      return `<button class="${v.p===100?'ok':''} ${s===selected?'sel':''} ${s===t?'today':''}" onclick="selectDay('${s}')">${i+1}<i>${dayEmoji(s)}</i></button>`}).join('')}</div>
+    <div class="legend"><span>🟩 rotina completa</span><span>🌸 sessão</span><span>🩹 48–72h</span><span>🌿 recuperação</span><span>🗓️ preparação</span><span>🛡️ proteção</span><span>🌙 retinol</span><span>✨ glicólico</span></div></div>
+    <div class="card"><h2>Últimos 7 dias</h2>${Array.from({length:7},(_,i)=>{const s=add(t,i-6),v=stat(s);
+      return `<div class="row"><span style="width:74px;font-size:13px;font-weight:700">${D(s).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'})}</span><div class="bar"><i style="width:${v.p}%"></i></div><b style="width:42px;text-align:right">${v.count}/${v.total}</b></div>`}).join('')}</div>`;
+}
+function shift(n){month=new Date(month.getFullYear(),month.getMonth()+n,1,12);render()}
+const pill=id=>`<span class="pill">${P[id].e} ${P[id].n.replace(' facial suave','').replace(' com cor','')}</span>`;
+const flow=ids=>`<div class="flow">${ids.map(pill).join('<span class="arrow">→</span>')}</div>`;
+function viewGuia(){
+  return `<div class="card"><div class="eyebrow">Rotina completa</div><h2>Só nas semanas sem procedimento e após a liberação</h2>
+    <h3 style="margin-top:6px">☀️ Manhã · todos os dias</h3>${flow(['clean','vitc','nia','hyd','spf'])}
+    <h3 style="margin-top:16px">🌙 Noite</h3>
+    ${[1,2,3,4,5,6,0].map(w=>`<div class="wk"><b>${WDL[w]}</b>${flow(NIGHT_NORMAL[w])}</div>`).join('')}
+  </div>
+  <div class="card"><div class="eyebrow">Semana do microagulhamento</div><h2>Linha do tempo 🌸</h2>
+    <div class="tl">
+      <div class="it"><h3>🗓️ 5–7 dias antes</h3><ul><li>Pausar retinol e ácido glicólico</li><li>Manter limpeza e hidratação</li><li>Não introduzir ativos novos</li></ul></div>
+      <div class="it"><h3>🌸 Dia da sessão</h3><ul><li>Pele limpa</li><li>GHK-Cu só em formulação estéril apropriada e indicada pela profissional</li><li>Sem vitamina C, retinol ou glicólico</li><li>Seguir o pós-procedimento da profissional</li></ul></div>
+      <div class="it"><h3>🩹 Primeiras 48–72h</h3><ul><li>Limpeza suave, quando liberada</li><li>Hidratante reparador</li><li>Nada de retinol, glicólico ou vitamina C</li><li>Evitar maquiagem, calor e sol</li></ul></div>
+      <div class="it"><h3>🌿 Retomada</h3><ul><li>💧 Niacinamida: pele recuperada, sem ardência</li><li>🍊 Vitamina C: após recuperação completa</li><li>🌙 Retinol e ✨ glicólico: pelo menos 5–7 dias e liberação da profissional</li></ul></div>
+    </div></div>
+  <div class="card"><h2>Resumo rápido</h2><table><tr><th>Produto</th><th>Antes</th><th>Depois</th></tr>
+    <tr><td>🌙 Retinol</td><td>Pausar 5–7 dias</td><td>Aguardar 5–7 dias ou mais</td></tr>
+    <tr><td>✨ Glicólico</td><td>Pausar 5–7 dias</td><td>Aguardar 5–7 dias ou mais</td></tr>
+    <tr><td>🍊 Vitamina C</td><td>Pausar no período próximo</td><td>Após recuperação</td></tr>
+    <tr><td>💧 Niacinamida</td><td>Pode manter até a pausa indicada</td><td>Após recuperação</td></tr>
+    <tr><td>🔬 GHK-Cu</td><td>Conforme orientação</td><td>Só formulação adequada</td></tr>
+    <tr><td>🧴 Hidratante</td><td>Manter</td><td>Priorizar</td></tr>
+    <tr><td>☀️ Protetor</td><td>Manter</td><td>Conforme liberação</td></tr></table>
+    <div class="note">Prazos são referências conservadoras, não garantias. Com sessões semanais, retinol e glicólico ficam em pausa: não tente encaixá-los entre as sessões. Fale com a profissional sobre a frequência.</div></div>`;
+}
+function viewEu(){
+  const wsel=`<select onchange="S.weeklyDay=+this.value;if(S.weeklyDay>=0&&!S.weeklyFrom)S.weeklyFrom=TODAY();save();render()"><option value="-1">Não tenho</option>${WDL.map((d,i)=>`<option value="${i}" ${+S.weeklyDay===i?'selected':''}>${d}</option>`).join('')}</select>`;
+  const list=[...S.procs].sort();
+  return `<div class="card"><h2>🎀 Meu perfil</h2>
+    <div class="field"><label>Nome</label><input type="text" value="${esc(S.name)}" placeholder="Seu nome" onchange="S.name=this.value.trim();save();render()"></div>
+    <div class="field"><label>Foto<small>Fica só neste celular. Nunca vai para a internet.</small></label><span><button class="btn" onclick="pickPhoto()">📷 ${PHOTO?'Trocar':'Escolher'}</button>${PHOTO?` <button class="btn" onclick="removePhoto()">Remover</button>`:''}</span></div>
+    <div class="field"><label>☀️ Horário da manhã</label><input type="time" value="${S.am}" onchange="S.am=this.value;save()"></div>
+    <div class="field"><label>🌙 Horário da noite</label><input type="time" value="${S.pm}" onchange="S.pm=this.value;save()"></div></div>
+  <div class="card"><h2>🌸 Microagulhamento</h2>
+    <div class="field"><label>Sessão semanal<small>O app marca as sessões e ajusta a rotina sozinho.</small></label>${wsel}</div>
+    ${S.weeklyDay>=0?`<div class="field"><label>A partir de</label><input type="date" value="${S.weeklyFrom}" onchange="S.weeklyFrom=this.value;save();render()"></div>`:''}
+    <div class="field"><label>Sessão avulsa<small>Adicione datas fora do dia fixo.</small></label><input type="date" id="newProc"><button class="btn rose" onclick="addProc()">+</button></div>
+    ${list.length?`<div class="dates">${list.map(s=>`<span class="pill">🌸 ${D(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}<button onclick="delProc('${s}')" aria-label="remover">×</button></span>`).join('')}</div>`:''}
+    <div class="field"><label>Proteger a barreira<small>Deixe ligado até a profissional liberar a volta do retinol e do glicólico.</small></label><input class="switch" type="checkbox" ${S.protect?'checked':''} onchange="S.protect=this.checked;save();render()"></div>
+    <div class="note lilac">Com sessão toda semana, o app fica sempre em preparação/recuperação, então retinol e glicólico não aparecem. É de propósito.</div></div>
+  <div class="card"><h2>⏰ Lembretes</h2><p class="muted">Cria dois alarmes diários (manhã e noite) no calendário do celular, que avisa mesmo com o app fechado.</p>
+    <button class="btn pri full" onclick="downloadICS()">Adicionar lembretes ao calendário</button></div>
+  <div class="card"><h2>💾 Backup</h2><p class="muted">Seus dados ficam neste celular. Salve um backup de vez em quando ou antes de trocar de aparelho.</p>
+    <div class="grid2"><button class="btn" onclick="exportData()">⬇️ Salvar backup</button><button class="btn" onclick="document.getElementById('importInput').click()">⬆️ Restaurar backup</button></div></div>
+  <div class="card"><h2>📲 Instalar como app</h2>
+    <p><b>iPhone:</b> abra no Safari → botão Compartilhar → <i>Adicionar à Tela de Início</i>.</p>
+    <p><b>Android:</b> abra no Chrome → menu ⋮ → <i>Instalar app</i>.</p>
+    <p class="muted" style="font-size:12px">Funciona offline. Versão ${APP_VERSION}.</p></div>`;
+}
+function addProc(){const v=document.getElementById('newProc').value;if(!v)return toast('Escolha uma data');if(!S.procs.includes(v))S.procs.push(v);save();render();toast('Sessão adicionada 🌸')}
+function delProc(s){S.procs=S.procs.filter(x=>x!==s);save();render()}
+
+/* ---------- foto (local, comprimida) ---------- */
+function pickPhoto(){document.getElementById('photoInput').click()}
+document.getElementById('photoInput').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=520;
+    c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2*0.6,s,s,0,0,520,520);
+    PHOTO=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(url);
+    try{localStorage.setItem(PHOTO_KEY,PHOTO);toast('Foto salva 💖')}catch(err){toast('Foto grande demais para salvar')}render()};
+  img.src=url;e.target.value='';
+});
+function removePhoto(){PHOTO='';try{localStorage.removeItem(PHOTO_KEY)}catch(e){}render()}
+
+/* ---------- lembretes .ics ---------- */
+function downloadICS(){
+  const t=TODAY().replace(/-/g,''),stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const ev=(uid,time,title,desc)=>['BEGIN:VEVENT',`UID:${uid}@smartskin`,`DTSTAMP:${stamp}`,`DTSTART:${t}T${time.replace(':','')}00`,'DURATION:PT10M','RRULE:FREQ=DAILY',`SUMMARY:${title}`,`DESCRIPTION:${desc}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT'];
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Smart Skin//PT-BR','CALSCALE:GREGORIAN',
+    ...ev('am',S.am,'☀️ Skincare da manhã','Abra o Smart Skin e marque seu ritual.'),
+    ...ev('pm',S.pm,'🌙 Skincare da noite','Abra o Smart Skin e veja a rotina de hoje.'),'END:VCALENDAR'];
+  dl(new Blob([lines.join('\r\n')],{type:'text/calendar'}),'smart-skin-lembretes.ics');
+  toast('Abra o arquivo para adicionar ao calendário');
+}
+/* ---------- backup ---------- */
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportData(){dl(new Blob([JSON.stringify({...S,photo:PHOTO,exported:new Date().toISOString(),app:APP_VERSION},null,2)],{type:'application/json'}),`smart-skin-backup-${TODAY()}.json`)}
+document.getElementById('importInput').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=='object'||!('checks' in o))throw 0;
+    const {photo,exported,app,...rest}=o;S=Object.assign(JSON.parse(JSON.stringify(DEF)),rest);save();
+    if(typeof photo==='string'&&photo.startsWith('data:image/')){PHOTO=photo;try{localStorage.setItem(PHOTO_KEY,photo)}catch(err){}}
+    render();toast('Backup restaurado ✓')}catch(err){toast('Arquivo de backup inválido')}};
+  r.readAsText(f);e.target.value='';
+});
+
+/* ---------- render ---------- */
+function render(){
+  renderTabs();
+  const a=document.getElementById('app');
+  a.innerHTML=tab==='hoje'?viewHoje():tab==='cal'?viewCal():tab==='guia'?viewGuia():viewEu();
+}
+load();render();
+// virou o dia com o app aberto → atualiza
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='hoje'&&selected!==TODAY()&&D(selected)<D(TODAY())&&Date.now()-(window._lastSel||0)>6e5){selected=TODAY();month=D(selected);render()}});
+
+/* ---------- offline / atualização automática ---------- */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nova versão instalada ✨ reabra o app')})});
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
